@@ -1,12 +1,26 @@
 import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
 
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { LoggerModule } from './logger/logger.module';
 import { WalletModule } from './wallet/wallet.module';
+import { TransactionModule } from './transaction/transaction.module';
+import { DatabaseModule } from './database/database.module';
 
 @Module({
-  imports: [LoggerModule, WalletModule],
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: '.env',
+    }),
+
+    LoggerModule,
+    DatabaseModule,
+
+    WalletModule,
+    TransactionModule,
+  ],
   controllers: [AppController],
   providers: [AppService],
 })
