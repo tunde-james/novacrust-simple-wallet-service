@@ -9,12 +9,31 @@ export class MemoryStorage implements IStorage {
   private wallets = new Map<string, Wallet>();
   private transactions = new Map<string, Transaction[]>();
 
-  createWallet(wallet: Wallet): Wallet {
+  async createWallet(wallet: Wallet): Promise<Wallet> {
     const stored = new Wallet({ ...wallet });
     this.wallets.set(wallet.id, stored);
 
     this.transactions.set(wallet.id, []);
 
     return stored;
+  }
+
+  async findWalletById(id: string): Promise<Wallet | null> {
+    const wallet = this.wallets.get(id);
+    if (!wallet) return null;
+
+    return new Wallet({ ...wallet });
+  }
+
+  async updateWalletBalance(id: string, newBalance: number): Promise<Wallet> {
+    const wallet = this.wallets.get(id);
+    if (!wallet) {
+      throw new Error(`Wallet ${id} not found`);
+    }
+
+    wallet.balance = newBalance;
+    wallet.updatedAt = new Date();
+
+    return new Wallet({ ...wallet });
   }
 }
