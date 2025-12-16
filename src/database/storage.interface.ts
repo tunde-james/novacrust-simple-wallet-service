@@ -3,7 +3,7 @@ import { Transaction } from 'src/transaction/entities/transaction.entity';
 import { Wallet } from 'src/wallet/entities/wallet.entity';
 
 export interface IStorage {
-  createWallet(wallet: Wallet): Promise<Wallet>;
+  createWallet(this: void, wallet: Wallet): Promise<Wallet>;
   findWalletById(id: string): Promise<Wallet | null>;
   updateWalletBalance(id: string, newBalance: number): Promise<Wallet>;
 

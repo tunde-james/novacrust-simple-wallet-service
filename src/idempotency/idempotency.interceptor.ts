@@ -5,10 +5,11 @@ import {
   Logger,
   NestInterceptor,
 } from '@nestjs/common';
-import { IdempotencyService } from './idempotency.service';
 import { Observable, of } from 'rxjs';
 import { mergeMap } from 'rxjs/operators';
 import { Request, Response } from 'express';
+
+import { IdempotencyService } from './idempotency.service';
 
 @Injectable()
 export class IdempotencyInterceptor implements NestInterceptor {

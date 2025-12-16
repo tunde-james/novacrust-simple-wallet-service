@@ -54,7 +54,7 @@ describe('WalletService', () => {
       const createdWallet = { ...sampleWallet, balance: 0 };
       mockStorage.createWallet.mockResolvedValue(createdWallet);
 
-      const result = await service.create({});
+      const result = await service.create({ currency: 'USD' });
 
       expect(result.currency).toBe('USD');
       expect(result.balance).toBe(0);
