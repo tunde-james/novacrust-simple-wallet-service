@@ -5,8 +5,16 @@ import { type IStorage, STORAGE_TOKEN } from 'src/database/storage.interface';
 import { createWalletDto } from './dto/create-wallet.dto';
 import { Wallet } from './entities/wallet.entity';
 import { WalletNotFoundException } from 'src/common/exceptions';
-import { Transaction } from 'src/transaction/entities/transaction.entity';
+import {
+  Transaction,
+  TransactionType,
+} from 'src/transaction/entities/transaction.entity';
 import { TransactionService } from 'src/transaction/transaction.service';
+import { FundWalletDto } from './dto/fund-wallet.dto';
+import {
+  convertToLowestUnit,
+  toDisplayAmount,
+} from 'src/common/utils/money.utils';
 
 export interface WalletWithTransactions {
   wallet: Wallet;
@@ -59,5 +67,39 @@ export class WalletService {
       await this.transactionService.getTransactionsByWalletId(id);
 
     return { wallet, transactions };
+  }
+
+  async fundWallet(
+    walletId: string,
+    dto: FundWalletDto,
+  ): Promise<WalletWithTransactions> {
+    const wallet = await this.findById(walletId);
+
+    const amountInLowestUnits = convertToLowestUnit(dto.amount);
+
+    const newBalance = wallet.balance + amountInLowestUnits;
+
+    const updatedWallet = await this.storage.updateWalletBalance(
+      walletId,
+      newBalance,
+    );
+
+    const transaction = await this.transactionService.create({
+      walletId,
+      type: TransactionType.FUND,
+      amount: amountInLowestUnits,
+      description: `Funded wallet with ${dto.amount} ${wallet.currency}`,
+    });
+
+    this.logger.log(
+      `Funded wallet ${walletId}: +${dto.amount} ${wallet.currency}, ` +
+        `transaction ID: ${transaction.id}, ` +
+        `new balance: ${toDisplayAmount(newBalance)}`,
+    );
+
+    const transactions =
+      await this.transactionService.getTransactionsByWalletId(walletId);
+
+    return { wallet: updatedWallet, transactions };
   }
 }

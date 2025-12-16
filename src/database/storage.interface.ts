@@ -7,6 +7,7 @@ export interface IStorage {
   updateWalletBalance(id: string, newBalance: number): Promise<Wallet>;
 
   findTransactionsByWalletId(walletId: string): Promise<Transaction[]>;
+  createTransaction(transaction: Transaction): Promise<Transaction>;
 }
 
 export const STORAGE_TOKEN = 'STORAGE';

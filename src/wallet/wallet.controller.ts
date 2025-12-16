@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common';
 import { WalletService } from './wallet.service';
 import { createWalletDto } from './dto/create-wallet.dto';
+import { FundWalletDto } from './dto/fund-wallet.dto';
 
 @Controller('wallet')
 export class WalletController {
@@ -30,5 +31,12 @@ export class WalletController {
     this.logger.log(`Fetching wallet: ${id}`);
 
     return await this.walletService.findByIdWithTransactions(id);
+  }
+
+  @Post(':id/fund')
+  async fund(@Param('id') id: string, @Body() dto: FundWalletDto) {
+    this.logger.log(`Funding wallet ${id} with ${dto.amount}`);
+
+    return await this.walletService.fundWallet(id, dto);
   }
 }
