@@ -120,7 +120,10 @@ export class WalletService {
     return { wallet: updatedWallet, transactions };
   }
 
-  async transferFund(dto: TransferDto): Promise<TransferResult> {
+  async transferFund(
+    dto: TransferDto,
+    idempotencyKey?: string,
+  ): Promise<TransferResult> {
     const { fromWalletId, toWalletId, amount } = dto;
 
     if (fromWalletId === toWalletId) {
@@ -148,6 +151,7 @@ export class WalletService {
       type: TransactionType.TRANSFER_OUT,
       amount: amountInLowestUnits,
       relatedWalletId: toWalletId,
+      idempotencyKey,
       description: `Transfer to wallet ${toWalletId}`,
       createdAt: now,
     });
@@ -158,6 +162,7 @@ export class WalletService {
       type: TransactionType.TRANSFER_IN,
       amount: amountInLowestUnits,
       relatedWalletId: fromWalletId,
+      idempotencyKey: idempotencyKey ? `${idempotencyKey}-receive` : null,
       description: `Transfer from wallet ${fromWalletId}`,
       createdAt: now,
     });

@@ -50,11 +50,15 @@ export class WalletController {
   }
 
   @Post('transfer')
-  async transferFund(@Body() dto: TransferDto): Promise<TransferResult> {
+  @UseInterceptors(IdempotencyInterceptor)
+  async transferFund(
+    @Body() dto: TransferDto,
+    @Headers('idempotency-key') idempotencyKey?: string,
+  ): Promise<TransferResult> {
     this.logger.log(
       `Transferring ${dto.amount} from ${dto.fromWalletId} to ${dto.toWalletId}`,
     );
 
-    return await this.walletService.transferFund(dto);
+    return await this.walletService.transferFund(dto, idempotencyKey);
   }
 }
