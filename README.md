@@ -85,10 +85,10 @@ src/
 ├── common/           # Shared utilities
 │   ├── exceptions/   # Custom exception classes
 │   ├── filters/      # Global exception filter
-│   └── interceptors/ # Response interceptor
+│   └── interceptors/ # Money converter
+│   └── utils/ # Response interceptor
 ├── database/         # Storage layer
-│   ├── sqlite.storage.ts   # SQLite implementation
-│   └── memory.storage.ts   # In-memory implementation
+│   ├── memory.storage.ts   # In-memory implementation
 ├── wallet/           # Wallet module
 │   ├── dto/          # Request/response DTOs
 │   ├── entities/     # Wallet entity
