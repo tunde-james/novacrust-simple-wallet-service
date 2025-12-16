@@ -36,4 +36,12 @@ export class MemoryStorage implements IStorage {
 
     return new Wallet({ ...wallet });
   }
+
+  async findTransactionsByWalletId(walletId: string): Promise<Transaction[]> {
+    const transactions = this.transactions.get(walletId) || [];
+
+    return transactions
+      .map((transaction) => new Transaction({ ...transaction }))
+      .sort((txA, txB) => txB.createdAt.getTime() - txA.createdAt.getTime());
+  }
 }

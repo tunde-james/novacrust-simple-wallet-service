@@ -1,9 +1,11 @@
 import {
   Body,
   Controller,
+  Get,
   HttpCode,
   HttpStatus,
   Logger,
+  Param,
   Post,
 } from '@nestjs/common';
 import { WalletService } from './wallet.service';
@@ -21,5 +23,12 @@ export class WalletController {
     this.logger.log('Creating new wallet');
 
     return await this.walletService.create(dto);
+  }
+
+  @Get(':id')
+  async findOne(@Param('id') id: string) {
+    this.logger.log(`Fetching wallet: ${id}`);
+
+    return await this.walletService.findByIdWithTransactions(id);
   }
 }
