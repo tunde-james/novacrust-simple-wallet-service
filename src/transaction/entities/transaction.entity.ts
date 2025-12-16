@@ -10,6 +10,7 @@ export class Transaction {
   type: TransactionType;
   amount: number;
   relatedWalletId: string | null;
+  idempotencyKey: string | null;
   description: string | null;
   createdAt: Date;
 

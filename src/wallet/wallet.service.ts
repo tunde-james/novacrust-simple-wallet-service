@@ -87,6 +87,7 @@ export class WalletService {
   async fundWallet(
     walletId: string,
     dto: FundWalletDto,
+    idempotencyKey?: string,
   ): Promise<WalletWithTransactions> {
     const wallet = await this.findById(walletId);
 
@@ -103,7 +104,8 @@ export class WalletService {
       walletId,
       type: TransactionType.FUND,
       amount: amountInLowestUnits,
-      description: `Funded wallet with ${dto.amount} ${wallet.currency}`,
+      idempotencyKey,
+      description: `Funded wallet with ${dto.amount} ${wallet.currency},`,
     });
 
     this.logger.log(
@@ -126,7 +128,6 @@ export class WalletService {
     }
 
     const fromWallet = await this.findById(fromWalletId);
-    // const toWallet = await this.findById(toWalletId);
 
     const amountInLowestUnits = convertToLowestUnit(amount);
 

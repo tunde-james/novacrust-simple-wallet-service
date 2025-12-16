@@ -1,3 +1,4 @@
+import { IdempotencyRecord } from 'src/idempotency/entities/idempotency.entity';
 import { Transaction } from 'src/transaction/entities/transaction.entity';
 import { Wallet } from 'src/wallet/entities/wallet.entity';
 
@@ -16,6 +17,9 @@ export interface IStorage {
     fromTransaction: Transaction,
     toTransaction: Transaction,
   ): Promise<{ fromWallet: Wallet; toWallet: Wallet }>;
+
+  findIdempotencyRecord(key: string): Promise<IdempotencyRecord | null>;
+  saveIdempotencyRecord(record: IdempotencyRecord): Promise<void>;
 }
 
 export const STORAGE_TOKEN = 'STORAGE';

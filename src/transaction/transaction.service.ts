@@ -20,6 +20,7 @@ export class TransactionService {
     type: TransactionType;
     amount: number;
     relatedWalletId?: string;
+    idempotencyKey?: string;
     description?: string;
   }): Promise<Transaction> {
     const transaction = new Transaction({
@@ -28,6 +29,7 @@ export class TransactionService {
       type: params.type,
       amount: params.amount,
       relatedWalletId: params.relatedWalletId || null,
+      idempotencyKey: params.idempotencyKey || null,
       description: params.description || null,
       createdAt: new Date(),
     });

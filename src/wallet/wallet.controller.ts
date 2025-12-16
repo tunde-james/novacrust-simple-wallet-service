@@ -2,16 +2,19 @@ import {
   Body,
   Controller,
   Get,
+  Headers,
   HttpCode,
   HttpStatus,
   Logger,
   Param,
   Post,
+  UseInterceptors,
 } from '@nestjs/common';
 import { TransferResult, WalletService } from './wallet.service';
 import { createWalletDto } from './dto/create-wallet.dto';
 import { FundWalletDto } from './dto/fund-wallet.dto';
 import { TransferDto } from './dto/transfer.dto';
+import { IdempotencyInterceptor } from 'src/idempotency/idempotency.interceptor';
 
 @Controller('wallet')
 export class WalletController {
@@ -35,10 +38,15 @@ export class WalletController {
   }
 
   @Post(':id/fund')
-  async fundWallet(@Param('id') id: string, @Body() dto: FundWalletDto) {
+  @UseInterceptors(IdempotencyInterceptor)
+  async fundWallet(
+    @Param('id') id: string,
+    @Body() dto: FundWalletDto,
+    @Headers('idempotency-key') idempotencyKey?: string,
+  ) {
     this.logger.log(`Funding wallet ${id} with ${dto.amount}`);
 
-    return await this.walletService.fundWallet(id, dto);
+    return await this.walletService.fundWallet(id, dto, idempotencyKey);
   }
 
   @Post('transfer')

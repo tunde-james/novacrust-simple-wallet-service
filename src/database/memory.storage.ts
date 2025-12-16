@@ -3,11 +3,13 @@ import { Injectable } from '@nestjs/common';
 import { IStorage } from './storage.interface';
 import { Wallet } from 'src/wallet/entities/wallet.entity';
 import { Transaction } from 'src/transaction/entities/transaction.entity';
+import { IdempotencyRecord } from 'src/idempotency/entities/idempotency.entity';
 
 @Injectable()
 export class MemoryStorage implements IStorage {
   private wallets = new Map<string, Wallet>();
   private transactions = new Map<string, Transaction[]>();
+  private idempotencyRecords = new Map<string, IdempotencyRecord>();
 
   async createWallet(wallet: Wallet): Promise<Wallet> {
     const stored = new Wallet({ ...wallet });
@@ -87,5 +89,19 @@ export class MemoryStorage implements IStorage {
       fromWallet: new Wallet({ ...fromWallet }),
       toWallet: new Wallet({ ...toWallet }),
     };
+  }
+
+  async findIdempotencyRecord(key: string): Promise<IdempotencyRecord | null> {
+    const record = this.idempotencyRecords.get(key);
+    if (!record) return null;
+
+    return new IdempotencyRecord({ ...record });
+  }
+
+  async saveIdempotencyRecord(record: IdempotencyRecord): Promise<void> {
+    this.idempotencyRecords.set(
+      record.key,
+      new IdempotencyRecord({ ...record }),
+    );
   }
 }

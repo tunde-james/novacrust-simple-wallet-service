@@ -7,6 +7,7 @@ import { LoggerModule } from './logger/logger.module';
 import { WalletModule } from './wallet/wallet.module';
 import { TransactionModule } from './transaction/transaction.module';
 import { DatabaseModule } from './database/database.module';
+import { IdempotencyModule } from './idempotency/idempotency.module';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { DatabaseModule } from './database/database.module';
 
     WalletModule,
     TransactionModule,
+    IdempotencyModule,
   ],
   controllers: [AppController],
   providers: [AppService],
