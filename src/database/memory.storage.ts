@@ -55,4 +55,37 @@ export class MemoryStorage implements IStorage {
 
     return stored;
   }
+
+  async executeTransfer(
+    fromWalletId: string,
+    toWalletId: string,
+    amount: number,
+    fromTransaction: Transaction,
+    toTransaction: Transaction,
+  ): Promise<{ fromWallet: Wallet; toWallet: Wallet }> {
+    const fromWallet = this.wallets.get(fromWalletId);
+    const toWallet = this.wallets.get(toWalletId);
+
+    if (!fromWallet || !toWallet) {
+      throw new Error('Wallet not found');
+    }
+
+    if (fromWallet.balance < amount) {
+      throw new Error('Insufficient balance');
+    }
+
+    fromWallet.balance -= amount;
+    fromWallet.updatedAt = new Date();
+
+    toWallet.balance += amount;
+    toWallet.updatedAt = new Date();
+
+    await this.createTransaction(fromTransaction);
+    await this.createTransaction(toTransaction);
+
+    return {
+      fromWallet: new Wallet({ ...fromWallet }),
+      toWallet: new Wallet({ ...toWallet }),
+    };
+  }
 }

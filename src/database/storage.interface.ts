@@ -8,6 +8,14 @@ export interface IStorage {
 
   findTransactionsByWalletId(walletId: string): Promise<Transaction[]>;
   createTransaction(transaction: Transaction): Promise<Transaction>;
+
+  executeTransfer(
+    fromWalletId: string,
+    toWalletId: string,
+    amount: number,
+    fromTransaction: Transaction,
+    toTransaction: Transaction,
+  ): Promise<{ fromWallet: Wallet; toWallet: Wallet }>;
 }
 
 export const STORAGE_TOKEN = 'STORAGE';

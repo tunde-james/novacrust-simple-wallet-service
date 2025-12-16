@@ -4,7 +4,11 @@ import { v4 as uuidv4 } from 'uuid';
 import { type IStorage, STORAGE_TOKEN } from 'src/database/storage.interface';
 import { createWalletDto } from './dto/create-wallet.dto';
 import { Wallet } from './entities/wallet.entity';
-import { WalletNotFoundException } from 'src/common/exceptions';
+import {
+  InsufficientBalanceException,
+  SameWalletTransferException,
+  WalletNotFoundException,
+} from 'src/common/exceptions';
 import {
   Transaction,
   TransactionType,
@@ -15,10 +19,21 @@ import {
   convertToLowestUnit,
   toDisplayAmount,
 } from 'src/common/utils/money.utils';
+import { TransferDto } from './dto/transfer.dto';
 
 export interface WalletWithTransactions {
   wallet: Wallet;
   transactions: Transaction[];
+}
+
+export interface TransferResult {
+  fromWallet: Wallet;
+  toWallet: Wallet;
+  transaction: {
+    id: string;
+    amount: number;
+    createdAt: Date;
+  };
 }
 
 @Injectable()
@@ -84,7 +99,7 @@ export class WalletService {
       newBalance,
     );
 
-    const transaction = await this.transactionService.create({
+    const transaction = await this.transactionService.createTransaction({
       walletId,
       type: TransactionType.FUND,
       amount: amountInLowestUnits,
@@ -101,5 +116,71 @@ export class WalletService {
       await this.transactionService.getTransactionsByWalletId(walletId);
 
     return { wallet: updatedWallet, transactions };
+  }
+
+  async transferFund(dto: TransferDto): Promise<TransferResult> {
+    const { fromWalletId, toWalletId, amount } = dto;
+
+    if (fromWalletId === toWalletId) {
+      throw new SameWalletTransferException(fromWalletId);
+    }
+
+    const fromWallet = await this.findById(fromWalletId);
+    // const toWallet = await this.findById(toWalletId);
+
+    const amountInLowestUnits = convertToLowestUnit(amount);
+
+    if (fromWallet.balance < amountInLowestUnits) {
+      throw new InsufficientBalanceException(
+        fromWalletId,
+        toDisplayAmount(fromWallet.balance),
+        amount,
+      );
+    }
+
+    const transactionId = uuidv4();
+    const now = new Date();
+
+    const fromTransaction = new Transaction({
+      id: transactionId,
+      walletId: fromWalletId,
+      type: TransactionType.TRANSFER_OUT,
+      amount: amountInLowestUnits,
+      relatedWalletId: toWalletId,
+      description: `Transfer to wallet ${toWalletId}`,
+      createdAt: now,
+    });
+
+    const toTransaction = new Transaction({
+      id: uuidv4(),
+      walletId: toWalletId,
+      type: TransactionType.TRANSFER_IN,
+      amount: amountInLowestUnits,
+      relatedWalletId: fromWalletId,
+      description: `Transfer from wallet ${fromWalletId}`,
+      createdAt: now,
+    });
+
+    const result = await this.storage.executeTransfer(
+      fromWalletId,
+      toWalletId,
+      amountInLowestUnits,
+      fromTransaction,
+      toTransaction,
+    );
+
+    this.logger.log(
+      `Transferred ${amount} ${fromWallet.currency} from ${fromWalletId} to ${toWalletId} `,
+    );
+
+    return {
+      fromWallet: result.fromWallet,
+      toWallet: result.toWallet,
+      transaction: {
+        id: transactionId,
+        amount: amountInLowestUnits,
+        createdAt: now,
+      },
+    };
   }
 }

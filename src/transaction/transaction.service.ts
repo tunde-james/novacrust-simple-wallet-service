@@ -15,7 +15,7 @@ export class TransactionService {
     return await this.storage.findTransactionsByWalletId(walletId);
   }
 
-  async create(params: {
+  async createTransaction(params: {
     walletId: string;
     type: TransactionType;
     amount: number;
